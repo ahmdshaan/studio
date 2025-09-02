@@ -13,7 +13,7 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-4xl font-headline font-bold text-gray-800">Welcome to Hanifaru Observer</h1>
+        <h1 className="text-4xl font-headline font-bold text-gray-800">Welcome to Hanifaru Portal</h1>
         <p className="text-muted-foreground mt-1">Your central hub for monitoring and reporting at Hanifaru Bay.</p>
       </div>
       
