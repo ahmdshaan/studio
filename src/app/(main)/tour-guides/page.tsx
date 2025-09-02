@@ -8,6 +8,7 @@ import { TourGuidesTable } from "./components/tour-guides-table";
 import { TourGuide, Organization } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 import { AddTourGuideForm } from "./components/add-tour-guide-form";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 const initialTourGuides: TourGuide[] = [
     {
@@ -62,8 +63,8 @@ const initialOrganizations: Organization[] = [
 ];
 
 export default function TourGuidesPage() {
-  const [tourGuides, setTourGuides] = useState<TourGuide[]>(initialTourGuides);
-  const [organizations] = useState<Organization[]>(initialOrganizations);
+  const [tourGuides, setTourGuides] = useLocalStorage<TourGuide[]>("tourGuides", initialTourGuides);
+  const [organizations] = useLocalStorage<Organization[]>("organizations", initialOrganizations);
   const [isAdding, setIsAdding] = useState(false);
   const { toast } = useToast();
 
@@ -75,7 +76,7 @@ export default function TourGuidesPage() {
   
   const handleAddTourGuide = (newGuideData: Omit<TourGuide, "id" | "formNumber">) => {
     const newGuide: TourGuide = {
-        id: (tourGuides.length + 1).toString(),
+        id: (tourGuides.length > 0 ? Math.max(...tourGuides.map(o => parseInt(o.id))) + 1 : 1).toString(),
         formNumber: `F-${(tourGuides.length + 1).toString().padStart(3, '0')}`,
         ...newGuideData,
     };

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -5,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { OrganizationsTable } from "./components/organizations-table";
 import { Organization } from "@/types";
+import { useToast } from "@/hooks/use-toast";
+import { AddOrganizationForm } from "./components/add-organization-form";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 const initialOrganizations: Organization[] = [
   {
@@ -55,12 +59,28 @@ const initialOrganizations: Organization[] = [
 ];
 
 export default function OrganizationsPage() {
-  const [organizations, setOrganizations] = useState<Organization[]>(initialOrganizations);
+  const [organizations, setOrganizations] = useLocalStorage<Organization[]>("organizations", initialOrganizations);
+  const [isAdding, setIsAdding] = useState(false);
+  const { toast } = useToast();
 
   const handleDeleteOrganization = (organizationId: string) => {
-    setOrganizations((prevOrganizations) =>
+    setOrganizations(
+      (prevOrganizations) =>
       prevOrganizations.filter((org) => org.id !== organizationId)
     );
+  };
+  
+  const handleAddOrganization = (newOrgData: Omit<Organization, "id">) => {
+    const newOrg: Organization = {
+        id: (organizations.length > 0 ? Math.max(...organizations.map(o => parseInt(o.id))) + 1 : 1).toString(),
+        ...newOrgData,
+    };
+    setOrganizations((prev) => [...prev, newOrg]);
+    setIsAdding(false);
+    toast({
+        title: "Organization Added",
+        description: `"${newOrg.name}" has been successfully added.`,
+    });
   };
 
   return (
@@ -70,12 +90,22 @@ export default function OrganizationsPage() {
           <h1 className="text-3xl font-headline font-bold">Organizations</h1>
           <p className="text-muted-foreground">Manage organizations and their token quotas.</p>
         </div>
-        <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Add New
-        </Button>
+        {!isAdding && (
+          <Button onClick={() => setIsAdding(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add New
+          </Button>
+        )}
       </div>
-      <OrganizationsTable data={organizations} onDelete={handleDeleteOrganization} />
+
+      {isAdding && (
+          <AddOrganizationForm 
+              onAddOrganization={handleAddOrganization}
+              onCancel={() => setIsAdding(false)} 
+          />
+      )}
+      
+      {!isAdding && <OrganizationsTable data={organizations} onDelete={handleDeleteOrganization} />}
     </div>
   );
 }
