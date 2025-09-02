@@ -47,7 +47,7 @@ const initialDailyReports: DailyReport[] = [
 
 export default function DailyReportsPage() {
   const [reports, setReports] = useLocalStorage<DailyReport[]>("dailyReports", initialDailyReports);
-  const [rangers] = useLocalStorage<Ranger[]>("rangers", initialRangers);
+  const [rangers, setRangers] = useLocalStorage<Ranger[]>("rangers", initialRangers);
   const { toast } = useToast();
 
   const handleDeleteReport = (reportId: string) => {
