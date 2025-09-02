@@ -39,7 +39,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
              <div className="w-full h-80 relative">
-                 <Image src="https://picsum.photos/800/400" layout="fill" objectFit="cover" alt="Manta ray sighting" data-ai-hint="manta ray underwater" className="rounded-lg" />
+                 <Image src="https://storage.googleapis.com/studio-hosting-assets/410d9e75-3e4b-4835-a6e5-1c3905a305b8" layout="fill" objectFit="cover" alt="Aerial view of manta rays swimming in turquoise water" data-ai-hint="manta rays" className="rounded-lg" />
             </div>
             <p className="text-muted-foreground mt-4">A magnificent manta ray gracefully gliding through the turquoise waters of Hanifaru Bay.</p>
           </CardContent>
