@@ -48,24 +48,33 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 
-const ActionMenu = ({ organization }: { organization: Organization }) => {
+const ActionMenu = ({
+  organization,
+  onDelete,
+}: {
+  organization: Organization;
+  onDelete: (id: string) => void;
+}) => {
   const [isDeleting, setIsDeleting] = React.useState(false);
+  const { toast } = useToast();
 
   const handleDelete = () => {
-    // Here you would typically call an API to delete the organization.
-    // For this example, we'll just log to the console and simulate a delay.
-    console.log(`Deleting organization: ${organization.id}`);
     setIsDeleting(true);
+    // Simulate API call
     setTimeout(() => {
-        // In a real app, you would re-fetch data or update state here.
-        alert(`Organization "${organization.name}" deleted.`);
-        setIsDeleting(false);
+      onDelete(organization.id);
+      toast({
+        title: "Organization Deleted",
+        description: `"${organization.name}" has been successfully deleted.`,
+      });
+      setIsDeleting(false);
     }, 1000);
   };
-  
+
   return (
-     <AlertDialog>
+    <AlertDialog>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
@@ -116,79 +125,80 @@ const ActionMenu = ({ organization }: { organization: Organization }) => {
   );
 };
 
-
-const columns: ColumnDef<Organization>[] = [
-  {
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  {
-    accessorKey: "name",
-    header: "Name",
-    cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
-  },
-  {
-    accessorKey: "type",
-    header: "Type",
-    cell: ({ row }) => <Badge variant="outline">{row.getValue("type")}</Badge>,
-  },
-  {
-    accessorKey: "contactName",
-    header: "Contact Name",
-  },
-  {
-    accessorKey: "email",
-    header: "Email",
-  },
-  {
-    accessorKey: "tokenQuota",
-    header: () => <div className="text-right">Token Quota</div>,
-    cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("tokenQuota"));
-      return <div className="text-right font-medium">{amount}</div>;
-    },
-  },
-  {
-    id: "actions",
-    enableHiding: false,
-    cell: ({ row }) => {
-      return (
-        <div className="text-right">
-          <ActionMenu organization={row.original} />
-        </div>
-      );
-    },
-  },
-];
-
 interface OrganizationsTableProps {
   data: Organization[];
+  onDelete: (id: string) => void;
 }
 
-export function OrganizationsTable({ data }: OrganizationsTableProps) {
+export function OrganizationsTable({ data, onDelete }: OrganizationsTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [columnFilters, setColumnFilters] =
+    React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
+  
+  const columns: ColumnDef<Organization>[] = [
+    {
+      id: "select",
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+    },
+    {
+      accessorKey: "name",
+      header: "Name",
+      cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
+    },
+    {
+      accessorKey: "type",
+      header: "Type",
+      cell: ({ row }) => <Badge variant="outline">{row.getValue("type")}</Badge>,
+    },
+    {
+      accessorKey: "contactName",
+      header: "Contact Name",
+    },
+    {
+      accessorKey: "email",
+      header: "Email",
+    },
+    {
+      accessorKey: "tokenQuota",
+      header: () => <div className="text-right">Token Quota</div>,
+      cell: ({ row }) => {
+        const amount = parseFloat(row.getValue("tokenQuota"));
+        return <div className="text-right font-medium">{amount}</div>;
+      },
+    },
+    {
+      id: "actions",
+      enableHiding: false,
+      cell: ({ row }) => {
+        return (
+          <div className="text-right">
+            <ActionMenu organization={row.original} onDelete={onDelete} />
+          </div>
+        );
+      },
+    },
+  ];
 
   const table = useReactTable({
     data,
@@ -207,19 +217,23 @@ export function OrganizationsTable({ data }: OrganizationsTableProps) {
       columnVisibility,
       rowSelection,
     },
+    // This meta object is a way to pass functions to columns
+    meta: {
+      onDelete,
+    }
   });
 
   return (
     <Card>
       <div className="p-4">
         <Input
-            placeholder="Filter organizations..."
-            value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-            onChange={(event) =>
-              table.getColumn("name")?.setFilterValue(event.target.value)
-            }
-            className="max-w-sm"
-          />
+          placeholder="Filter organizations..."
+          value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+          onChange={(event) =>
+            table.getColumn("name")?.setFilterValue(event.target.value)
+          }
+          className="max-w-sm"
+        />
       </div>
       <div className="rounded-md border-t">
         <Table>

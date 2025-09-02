@@ -1,9 +1,12 @@
+"use client";
+
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { OrganizationsTable } from "./components/organizations-table";
 import { Organization } from "@/types";
 
-const organizations: Organization[] = [
+const initialOrganizations: Organization[] = [
   {
     id: "1",
     name: "Ocean Vista Resort",
@@ -51,8 +54,15 @@ const organizations: Organization[] = [
   },
 ];
 
-
 export default function OrganizationsPage() {
+  const [organizations, setOrganizations] = useState<Organization[]>(initialOrganizations);
+
+  const handleDeleteOrganization = (organizationId: string) => {
+    setOrganizations((prevOrganizations) =>
+      prevOrganizations.filter((org) => org.id !== organizationId)
+    );
+  };
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex justify-between items-start">
@@ -65,7 +75,7 @@ export default function OrganizationsPage() {
             Add New
         </Button>
       </div>
-      <OrganizationsTable data={organizations} />
+      <OrganizationsTable data={organizations} onDelete={handleDeleteOrganization} />
     </div>
   );
 }
