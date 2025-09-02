@@ -287,7 +287,7 @@ export default function NewDailyReportPage() {
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select a tour guide" />
-                                                </Trigger>
+                                                </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
                                                 {tourGuides.map(guide => (
@@ -418,3 +418,5 @@ export default function NewDailyReportPage() {
     </div>
   );
 }
+
+    
