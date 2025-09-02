@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -34,7 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TourGuide } from "@/types";
+import { TourGuide, Organization } from "@/types";
 import { Card } from "@/components/ui/card";
 import {
   AlertDialog,
@@ -127,9 +128,10 @@ const ActionMenu = ({
 interface TourGuidesTableProps {
   data: TourGuide[];
   onDelete: (id: string) => void;
+  organizations: Organization[];
 }
 
-export function TourGuidesTable({ data, onDelete }: TourGuidesTableProps) {
+export function TourGuidesTable({ data, onDelete, organizations }: TourGuidesTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] =
     React.useState<ColumnFiltersState>([]);
@@ -172,7 +174,11 @@ export function TourGuidesTable({ data, onDelete }: TourGuidesTableProps) {
     {
         accessorKey: "organizationId",
         header: "Organization",
-        cell: ({ row }) => `Organization #${row.getValue("organizationId")}`
+        cell: ({ row }) => {
+            const orgId = row.getValue("organizationId") as string;
+            const organization = organizations.find(org => org.id === orgId);
+            return organization ? organization.name : 'Unknown';
+        }
     },
     {
       accessorKey: "expiryDate",
