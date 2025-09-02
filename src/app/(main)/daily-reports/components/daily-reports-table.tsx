@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -78,8 +79,9 @@ const ActionMenu = ({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
-          <DropdownMenuItem>View Report</DropdownMenuItem>
-          <DropdownMenuItem>Print Report</DropdownMenuItem>
+          <Link href={`/daily-reports/${report.id}`} passHref>
+            <DropdownMenuItem>View Report</DropdownMenuItem>
+          </Link>
           <DropdownMenuSeparator />
           <AlertDialogTrigger asChild>
             <DropdownMenuItem
