@@ -37,6 +37,11 @@ export interface TokenPurchase {
   amount: number;
 }
 
+export interface Vessel {
+    id: string;
+    name: string;
+}
+
 export interface DailyReportVessel {
   vesselName: string;
   organizationId: string;

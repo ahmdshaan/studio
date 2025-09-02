@@ -29,10 +29,9 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import type { DailyReport, Ranger, Organization, TourGuide } from "@/types";
+import type { DailyReport, Ranger, Organization, TourGuide, Vessel } from "@/types";
 
 const reportSchema = z.object({
   rangerId: z.string({ required_error: "Please select a ranger." }),
@@ -57,6 +56,14 @@ const reportSchema = z.object({
 
 type ReportFormValues = z.infer<typeof reportSchema>;
 
+const initialVessels: Vessel[] = [
+    { id: "1", name: "Sea-Esta" },
+    { id: "2", name: "Manta Magic" },
+    { id: "3", name: "Ocean Dream" },
+    { id: "4", name: "Coral Cruiser" },
+    { id: "5", name: "Reef Runner" },
+];
+
 export default function NewDailyReportPage() {
   const router = useRouter();
   const { toast } = useToast();
@@ -66,13 +73,14 @@ export default function NewDailyReportPage() {
   const [rangers] = useLocalStorage<Ranger[]>("rangers", []);
   const [organizations] = useLocalStorage<Organization[]>("organizations", []);
   const [tourGuides] = useLocalStorage<TourGuide[]>("tourGuides", []);
+  const [vessels] = useLocalStorage<Vessel[]>("vessels", initialVessels);
 
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
       submissionDateTime: new Date().toISOString().split("T")[0],
       sightings: { mantas: 0, whaleSharks: 0 },
-      vessels: [{ vesselName: "", localVisitors: 0, foreignVisitors: 0 }],
+      vessels: [{ vesselName: "", organizationId: "", tourGuideId: "", localVisitors: 0, foreignVisitors: 0 }],
       difficultiesFaced: [],
     },
   });
@@ -231,9 +239,18 @@ export default function NewDailyReportPage() {
                                   render={({ field }) => (
                                     <FormItem>
                                       <FormLabel>Vessel Name</FormLabel>
-                                      <FormControl>
-                                        <Input placeholder="e.g. Sea-Esta" {...field} />
-                                      </FormControl>
+                                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                          <SelectTrigger>
+                                            <SelectValue placeholder="Select a vessel" />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          {vessels.map(vessel => (
+                                            <SelectItem key={vessel.id} value={vessel.name}>{vessel.name}</SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
                                       <FormMessage />
                                     </FormItem>
                                   )}
@@ -266,11 +283,11 @@ export default function NewDailyReportPage() {
                                   render={({ field }) => (
                                     <FormItem>
                                       <FormLabel>Tour Guide</FormLabel>
-                                        <Select onValuechange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select a tour guide" />
-                                                </SelectTrigger>
+                                                </Trigger>
                                             </FormControl>
                                             <SelectContent>
                                                 {tourGuides.map(guide => (
