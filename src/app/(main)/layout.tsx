@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -36,7 +37,7 @@ const navItems = [
   { href: "/rangers", icon: Shield, label: "Rangers" },
   { href: "/token-purchases", icon: Ticket, label: "Token Purchases" },
   { href: "/daily-reports", icon: FileText, label: "Daily Reports" },
-  { href: "/reports", icon: LineChart, label: "Advanced Reports" },
+  { href: "/advanced-reports/difficulties", icon: LineChart, label: "Advanced Reports" },
   { href: "/difficulties-summary", icon: BrainCircuit, label: "Difficulties Summary" },
 ];
 
